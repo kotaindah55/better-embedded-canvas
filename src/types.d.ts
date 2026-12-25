@@ -134,8 +134,9 @@ declare module 'obsidian' {
 		 * @augmentation
 		 */
 		noInteraction?: boolean;
-		quickSettingsButton: HTMLElement;
-		undoBtnEl: HTMLElement;
+		quickSettingsButton?: HTMLElement | { el: HTMLElement };
+		undoBtnEl?: HTMLElement;
+		undoButton?: { el: HTMLElement };
 		view: CanvasOwner;
 		/**
 		 * Wraps `canvasEl`.

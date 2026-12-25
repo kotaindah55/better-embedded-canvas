@@ -458,20 +458,28 @@ export class CanvasEmbedInteractiveRenderer extends Component implements CanvasE
 function getCanvas(owner: CanvasOwner): Canvas {
 	const canvas = new Canvas(owner);
 
-	// Hide quick settings button to prevent user from reverting read-only
-	// state.
-	canvas.quickSettingsButton.parentElement?.detach();
-	// Hide history (undo/redo) buttons.
-	canvas.undoBtnEl.parentElement?.detach();
-
-	// Canvas help button does not exist on mobile.
-	if (!Platform.isMobile) {
-		// Hide canvas help button.
-		canvas.canvasControlsEl.lastElementChild?.detach();
+	// A missing or changed toolbar control should not prevent rendering.
+	function hideControl(locate: () => Element | null | undefined): void {
+		try {
+			locate()?.detach();
+		} catch (error) {
+			console.error(error);
+		}
 	}
 
-	// Hide card menu buttons to prevent user from adding canvas node.
-	canvas.cardMenuEl.detach();
+	// Obsidian 1.16 wraps toolbar elements and renamed the undo button.
+	hideControl(() => {
+		const button = canvas.quickSettingsButton;
+		const el = button && 'el' in button ? button.el : button;
+		return el?.parentElement;
+	});
+	hideControl(() => (canvas.undoBtnEl ?? canvas.undoButton?.el)?.parentElement);
+
+	if (!Platform.isMobile) {
+		hideControl(() => canvas.canvasControlsEl?.lastElementChild);
+	}
+	hideControl(() => canvas.cardMenuEl);
+
 	// Make it read-only.
 	canvas.setReadonly(true);
 	// Prevent canvas from being drop destination.
